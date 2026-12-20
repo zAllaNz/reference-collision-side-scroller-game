@@ -2,6 +2,9 @@
 move_direction = 0;
 move_speed = 3.125;
 x_speed = 0;
+subpixel_x = 0;
+move_hspeed = 0;
+tes = -1
 
 #region // funções do objeto
 /// @function get_move_direction(_right, _left)
@@ -27,6 +30,32 @@ function calculate_x_speed(){
     // Valor neutro: ausência de movimento.
     // Valor positivo: movimento para a direita.
     return (move_speed * move_direction);
+}
+
+/// @function calculate_horizontal_subpixel_movement()
+/// @description Calcula o deslocamento horizontal em pixels inteiros,
+/// acumulando os subpixels para os próximos frames.
+/// Reinicia o acumulador quando a velocidade não possui parte fracionária.
+/// @returns {Real} Deslocamento horizontal inteiro da entidade.
+function calculate_subpixel_x(){
+	// Obtém apenas a parte fracionária da velocidade
+	var _rest = abs(frac(x_speed));
+	// Acumula ou reinicia os subpixels horizontais.
+	if(_rest != 0){
+		subpixel_x += _rest;
+	}
+	else{
+		subpixel_x = 0;
+	}
+	// Calcula o deslocamento horizontal truncada.
+	var _movement = x_speed - (_rest * move_direction);
+	// Adiciona um pixel ao deslocamento quando o acumulador atinge pelo menos um pixel inteiro.
+    if (subpixel_x >= 1) {
+        _movement += sign(move_direction);
+        subpixel_x--;
+    }
+
+    return _movement;
 }
 
 #endregion
