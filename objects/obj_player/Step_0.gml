@@ -128,6 +128,9 @@ for(var i = 0; i < list_inst_size; i++){
 		//Se o personagem está colidindo com um objeto semisolido e está acima dele.
 		else if(inst_name == obj_semisolid_moving and bbox_bottom <= inst_obj.bbox_top){
 			floor_plat = inst_obj;
+		}	
+		else if(inst_name == obj_solid_moving and bbox_bottom <= inst_obj.bbox_top){
+			floor_plat = inst_obj;
 		}
 		//Se minha instância é da classe obj_ground.
 		else if(inst_name == obj_ground){
@@ -151,6 +154,7 @@ if(instance_exists(floor_plat)){
 	{
 		y += one_pixel;
 	}
+	//y += floor_plat.dy;
 	move_vspd = 0;
 	y_speed = 0;
 }

@@ -1,10 +1,20 @@
+event_inherited();
+
+move_speed = 1;
 path_reference = noone;
 init = true;
 path_action_selected = noone;
+_y = y;
+_x = x;
+dx = 0;
+dy = 0;
+
+
 
 function set_new_origin_position(_path){
 	var new_x = _path.get_path_var_start_x();
 	var new_y = _path.get_path_var_start_y();
+	show_debug_message(_path.get_path_var_form());
 	if(_path.get_path_var_form()){
 		x = new_x + 18 * _path.get_path_var_xscale();
 		y = new_y + 18 * _path.get_path_var_yscale();

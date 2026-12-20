@@ -6,7 +6,7 @@ group = []
 group = group_path_adjacencies(path_adjacents);
 list_group_path = ds_list_create();
 list_group_path = transform_path(group);
-show_debug_message_dslist(list_group_path);
+//show_debug_message_dslist(list_group_path);
 
 function append_all_paths(path_list){
 	// A ordem de criação dos objetos line importam, sempre checar isso.
@@ -130,7 +130,8 @@ function transform_path(ref_group){
 	for(var i = 0; i < ref_group_size; i++){
 		var path_var = noone;
 		var list_group_size = array_length(ref_group[i]);
-		if(list_group_size != 1){
+		var first_reference_name = ref_group[i][0].object_index;
+		if(first_reference_name != obj_circle){
 			var _path = path_add();
 			var is_smooth = true;
 			var is_closed = false;
