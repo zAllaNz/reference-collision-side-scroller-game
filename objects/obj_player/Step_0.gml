@@ -76,8 +76,8 @@ if(move_hspd != 0){
 		}
 	}
 	//Descer a slope
-	else if(place_meeting(x + move_hspd, y + abs(move_hspd) + one_pixel, obj_platform_parent)){
-		while(!place_meeting(x + move_hspd, y + one_pixel, obj_platform_parent)){
+	else if(place_meeting(x + move_hspd, y + abs(move_hspd) + one_pixel, obj_ground)){
+		while(!place_meeting(x + move_hspd, y + one_pixel, obj_ground)){
 			y++;
 		}
 	}
@@ -95,7 +95,7 @@ var clamp_yspeed = max(0, move_vspd);
 var list_inst = ds_list_create();
 var is_ordered = true;
 var list_inst_size = instance_place_list(x, y + 1 + clamp_yspeed + max_grav, list_obj, list_inst, is_ordered);
-show_debug_message_list(list_inst);
+//show_debug_message_list(list_inst);
 for(var i = 0; i < list_inst_size; i++){
 	var inst_obj = list_inst[| i];
 	var inst_name = inst_obj.object_index;
@@ -125,6 +125,13 @@ for(var i = 0; i < list_inst_size; i++){
 		else if(inst_name == obj_semisolid and bbox_bottom <= inst_obj.bbox_top){
 			floor_plat = inst_obj;
 		}
+		//Se o personagem está colidindo com um objeto semisolido e está acima dele.
+		else if(inst_name == obj_semisolid_moving and bbox_bottom <= inst_obj.bbox_top){
+			floor_plat = inst_obj;
+		}	
+		else if(inst_name == obj_solid_moving and bbox_bottom <= inst_obj.bbox_top){
+			floor_plat = inst_obj;
+		}
 		//Se minha instância é da classe obj_ground.
 		else if(inst_name == obj_ground){
 			if(place_meeting(x, y + one_pixel, inst_obj)){
@@ -147,6 +154,7 @@ if(instance_exists(floor_plat)){
 	{
 		y += one_pixel;
 	}
+	//y += floor_plat.dy;
 	move_vspd = 0;
 	y_speed = 0;
 }
