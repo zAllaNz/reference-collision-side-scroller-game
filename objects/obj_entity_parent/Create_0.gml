@@ -5,7 +5,7 @@ x_speed = 0;
 subpixel_x = 0;
 move_hspeed = 0;
 
-#region // funções do objeto
+#region // Funções de movimento
 
 /// @function get_move_direction(_right, _left)
 /// @description Calcula a direção horizontal de movimento com base nos inputs do jogador.
@@ -13,10 +13,6 @@ move_hspeed = 0;
 /// @param {Bool} _left Indica se o input de movimento para a esquerda está ativo.
 /// @returns {Real} Direção de movimento: -1 (esquerda), 0 (neutro) ou 1 (direita).
 function get_move_direction(_right, _left){
-	// Calcula a direção de movimento pela diferença entre os inputs.
-    // -1: Movimento para a esquerda.
-    //  0: Nenhum input ou ambos os inputs ativos.
-    //  1: Movimento para a direita.
 	return (_right - _left);
 }
 
@@ -25,10 +21,6 @@ function get_move_direction(_right, _left){
 /// da entidade.
 /// @returns {Real} Velocidade horizontal resultante.
 function calculate_x_speed(){
-    // Multiplica a velocidade de movimento pela direção atual.
-    // Valor negativo: movimento para a esquerda.
-    // Valor neutro: ausência de movimento.
-    // Valor positivo: movimento para a direita.
     return (move_speed * move_direction);
 }
 
@@ -38,43 +30,83 @@ function calculate_x_speed(){
 /// Reinicia o acumulador quando a velocidade não possui parte fracionária.
 /// @returns {Real} Deslocamento horizontal inteiro da entidade.
 function calculate_subpixel_x(){
-	// Obtém apenas a parte fracionária da velocidade
 	var _rest = abs(frac(x_speed));
-	// Acumula ou reinicia os subpixels horizontais.
 	if(_rest != 0){
 		subpixel_x += _rest;
 	}
 	else{
 		subpixel_x = 0;
 	}
-	// Calcula o deslocamento horizontal truncada.
 	var _movement = x_speed - (_rest * move_direction);
-	// Adiciona um pixel ao deslocamento quando o acumulador atinge pelo menos um pixel inteiro.
     if (subpixel_x >= 1) {
         _movement += sign(move_direction);
         subpixel_x--;
     }
-
     return _movement;
 }
 
+#endregion
+
+#region // Funções para manipular colisão
+
 /// @function handle_collisions()
-/// @description Gerencia as colisões horizontais e verticais da entidade.
+/// @description Gerencia as colisões da entidade.
 function handle_collisions() {
-
-    // Verificações de colisões horizontais da entidade.
     handle_horizontal_collision();
-
-    // Verificações de colisões verticais da entidade.
     handle_vertical_collision();
 }
 
+/// @function handle_horizontal_collision()
+/// @description Gerencia as colisões horizontais e aplica o deslocamento restante
+/// da entidade.
 function handle_horizontal_collision(){
+	if(move_hspeed == 0){
+		return;
+	}
+	resolve_solid_collision();
+	x += move_hspeed;	
+}
+
+/// @function handle_vertical_collision()
+/// @description Gerencia as colisões horizontais e aplica o deslocamento restante
+/// da entidade.
+function handle_vertical_collision(){
 	return;
 }
 
-function handle_vertical_collision(){
-	return;
+#endregion
+
+#region // Funções para resolver colisão
+
+
+/// @function resolve_solid_collision()
+/// @description Verifica e resolve colisões horizontais com objetos sólidos, aproximando 
+/// a entidade do obstáculo pixel a pixel. Interrompe o deslocamento horizontal ao resolver a colisão.
+function resolve_solid_collision(){
+	var _dir = sign(move_hspeed);
+	if(!check_solid_collision(x + move_hspeed, y)){
+		return;
+	}
+	repeat(abs(move_hspeed)){
+		if(check_solid_collision(x + _dir, y)){
+			break;
+		}
+		x += _dir;
+	}
+	move_hspeed = 0;
+}
+
+#endregion
+
+#region // Funções para detectar colisão
+
+/// @function check_solid_collision(_x, _y)
+/// @description Verifica se existe uma colisão com um objeto sólido.
+/// @param {Real} _x Coordenada horizontal de verificação.
+/// @param {Real} _y Coordenada vertical de verificação.
+/// @returns {Bool} Indica se existe uma colisão.
+function check_solid_collision(_x, _y){
+	return place_meeting(_x, _y, obj_solid);
 }
 
 #endregion
