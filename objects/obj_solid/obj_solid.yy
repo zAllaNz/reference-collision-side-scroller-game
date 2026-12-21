@@ -1,9 +1,9 @@
 {
   "$GMObject":"",
-  "%Name":"obj_ground",
+  "%Name":"obj_solid",
   "eventList":[],
   "managed":true,
-  "name":"obj_ground",
+  "name":"obj_solid",
   "overriddenProperties":[],
   "parent":{
     "name":"Solid",

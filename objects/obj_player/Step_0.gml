@@ -45,7 +45,7 @@ else if(jump_hold_timer > 0){
 	y_speed = jump_speed;
 	jump_hold_timer--;
 	// Parar o pulo caso o player colida com um objeto.
-	if(place_meeting(x, y + move_vspd, obj_ground)){
+	if(place_meeting(x, y + move_vspd, obj_solid)){
 		jump_hold_timer = 0;
 	}
 }
@@ -71,19 +71,19 @@ if(move_hspd != 0){
 	
 	//Subir a slope
 	if(place_meeting(x + move_hspd, y, slopes) and !place_meeting(x + move_hspd, y - abs(move_hspd), slopes) and !place_meeting(x, y, obj_semisolid_slope)){
-		while(place_meeting(x + move_hspd, y, slopes) and !place_meeting(x + sign(move_hspd), y - one_pixel, obj_ground)){
+		while(place_meeting(x + move_hspd, y, slopes) and !place_meeting(x + sign(move_hspd), y - one_pixel, obj_solid)){
 			y--;
 		}
 	}
 	//Descer a slope
-	else if(place_meeting(x + move_hspd, y + abs(move_hspd) + one_pixel, obj_ground)){
-		while(!place_meeting(x + move_hspd, y + one_pixel, obj_ground)){
+	else if(place_meeting(x + move_hspd, y + abs(move_hspd) + one_pixel, obj_solid)){
+		while(!place_meeting(x + move_hspd, y + one_pixel, obj_solid)){
 			y++;
 		}
 	}
 	//Colidir caso haja alguma plataforma sólida.
-	if(place_meeting(x + move_hspd + pixel_check, y, obj_ground)){
-		while(!place_meeting(x + pixel_check, y, obj_ground)){
+	if(place_meeting(x + move_hspd + pixel_check, y, obj_solid)){
+		while(!place_meeting(x + pixel_check, y, obj_solid)){
 			x += pixel_check;
 		}
 		move_hspd = 0;
@@ -117,7 +117,7 @@ for(var i = 0; i < list_inst_size; i++){
 		//Se o personagem está colidindo com uma slope semisolida.
 		else if((inst_name == obj_semisolid_slope or object_is_ancestor(inst_name, obj_semisolid_slope)) 
 		and bbox_bottom <= inst_obj.bbox_bottom){
-			if(!place_meeting(x, y, obj_semisolid_slope) and !place_meeting(x, y + one_pixel, obj_ground)){
+			if(!place_meeting(x, y, obj_semisolid_slope) and !place_meeting(x, y + one_pixel, obj_solid)){
 				floor_plat = inst_obj;
 			}
 		}
@@ -133,7 +133,7 @@ for(var i = 0; i < list_inst_size; i++){
 			floor_plat = inst_obj;
 		}
 		//Se minha instância é da classe obj_ground.
-		else if(inst_name == obj_ground){
+		else if(inst_name == obj_solid){
 			if(place_meeting(x, y + one_pixel, inst_obj)){
 				floor_plat = inst_obj;
 			}
@@ -159,9 +159,9 @@ if(instance_exists(floor_plat)){
 	y_speed = 0;
 }
 else{
-	if(place_meeting(x, y + move_vspd, obj_ground)){
+	if(place_meeting(x, y + move_vspd, obj_solid)){
 		var pixel_check = sign(move_vspd);
-		while(!place_meeting(x, y + pixel_check, obj_ground)){
+		while(!place_meeting(x, y + pixel_check, obj_solid)){
 			y += pixel_check
 		}
 		move_vspd = 0;

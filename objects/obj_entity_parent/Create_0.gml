@@ -6,6 +6,7 @@ subpixel_x = 0;
 move_hspeed = 0;
 
 #region // funções do objeto
+
 /// @function get_move_direction(_right, _left)
 /// @description Calcula a direção horizontal de movimento com base nos inputs do jogador.
 /// @param {Bool} _right Indica se o input de movimento para a direita está ativo.
@@ -55,6 +56,25 @@ function calculate_subpixel_x(){
     }
 
     return _movement;
+}
+
+/// @function handle_collisions()
+/// @description Gerencia as colisões horizontais e verticais da entidade.
+function handle_collisions() {
+
+    // Verificações de colisões horizontais da entidade.
+    handle_horizontal_collision();
+
+    // Verificações de colisões verticais da entidade.
+    handle_vertical_collision();
+}
+
+function handle_horizontal_collision(){
+	return;
+}
+
+function handle_vertical_collision(){
+	return;
 }
 
 #endregion
