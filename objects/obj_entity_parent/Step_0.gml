@@ -1,7 +1,7 @@
 // Input do teclado
-var right = keyboard_check(ord("D"));
-var left = keyboard_check(ord("A"));
-var jump_pressed = keyboard_check_pressed(vk_space);
+var right = input_check(InputAction.MOVE_RIGHT);
+var left = input_check(InputAction.MOVE_LEFT);
+var jump_pressed = input_check_pressed(InputAction.JUMP);
 
 move_direction = get_move_direction(right, left);
 x_speed = calculate_x_speed();

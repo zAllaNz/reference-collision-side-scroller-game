@@ -1,0 +1,1 @@
+ds_list_destroy(instance_list_floor_platform);

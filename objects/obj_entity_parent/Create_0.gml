@@ -11,6 +11,7 @@ gravity_force = 0.275;
 max_fall_speed = 8;
 jump_speed = 6;
 floor_platform = noone;
+instance_list_floor_platform = ds_list_create();
 
 
 #region // Funções de movimento
@@ -61,12 +62,7 @@ function calculate_subpixel_x(){
 function calculate_subpixel_y(){
 	var _dir = sign(y_speed)
 	var _rest = abs(frac(y_speed));
-	if(_rest != 0){
-		subpixel_y += _rest;
-	}
-	else{
-		subpixel_y = 0;
-	}
+	subpixel_y += _rest;
 	var _movement = y_speed - (_rest * _dir);
     if (subpixel_y >= 1) {
         _movement += _dir;
@@ -110,20 +106,7 @@ function handle_vertical_collision(){
 	if(move_vspeed < 0){
 		return;
 	}
-	var _clamp_yspeed = max(0, move_vspeed);
-	var _instance_list = ds_list_create();
-	var _instance_list_size = instance_place_list(x, y + _clamp_yspeed + max_fall_speed, obj_platform_parent, _instance_list, false);
-	for(var i = 0; i < _instance_list_size; i++){
-		var _instance_object = _instance_list[|i];
-		var _instance_object_name = _instance_object.object_index;
-		switch(_instance_object_name){
-			case obj_solid:
-				if(check_solid_collision(x, y + move_vspeed)){
-					floor_platform = _instance_object;
-				}
-			break;
-		}
-	}
+	detect_floor_collision();
 	resolve_vertical_collision();
 	y += move_vspeed;
 }
@@ -150,6 +133,10 @@ function resolve_solid_collision(){
 	move_hspeed = 0;
 }
 
+
+/// @function resolve_vertical_collision()
+/// @description Verifica e resolve colisões verticais com a plataforma que a entidade está em contato, aproximando 
+/// a entidade do obstáculo pixel a pixel. Interrompe o deslocamento vertical ao resolver a colisão.
 function resolve_vertical_collision(){
 	var _dir = sign(move_vspeed);
 	if(instance_exists(floor_platform)){
@@ -174,6 +161,25 @@ function resolve_vertical_collision(){
 /// @returns {Bool} Indica se existe uma colisão.
 function check_solid_collision(_x, _y){
 	return place_meeting(_x, _y, obj_solid);
+}
+
+/// @function detect_floor_collision()
+/// @description Detecta possíveis colisões com plataformas abaixo da entidade, verificando individualmente as instâncias encontradas de acordo com seu tipo de objeto. 
+/// Armazena em floor_platform a referência da plataforma que apresenta colisão na posição de destino vertical.
+function detect_floor_collision(){
+	ds_list_clear(instance_list_floor_platform);
+	var _instance_list_size = instance_place_list(x, y + move_vspeed + max_fall_speed, obj_platform_parent, instance_list_floor_platform, false);
+	for(var i = 0; i < _instance_list_size; i++){
+		var _instance_object = instance_list_floor_platform[|i];
+		var _instance_object_name = _instance_object.object_index;
+		switch(_instance_object_name){
+			case obj_solid:
+				if(place_meeting(x, y + move_vspeed, _instance_object)){
+					floor_platform = _instance_object;
+				}
+			break;
+		}
+	}
 }
 
 #endregion
