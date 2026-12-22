@@ -2,8 +2,16 @@
 move_direction = 0;
 move_speed = 3.125;
 x_speed = 0;
+y_speed = 0;
 subpixel_x = 0;
+subpixel_y = 0;
 move_hspeed = 0;
+move_vspeed = 0;
+gravity_force = 0.275;
+max_fall_speed = 8;
+jump_speed = 6;
+floor_platform = noone;
+
 
 #region // Funções de movimento
 
@@ -39,10 +47,38 @@ function calculate_subpixel_x(){
 	}
 	var _movement = x_speed - (_rest * move_direction);
     if (subpixel_x >= 1) {
-        _movement += sign(move_direction);
+        _movement += move_direction;
         subpixel_x--;
     }
     return _movement;
+}
+
+/// @function calculate_subpixel_y()
+/// @description Calcula o deslocamento vertical em pixels inteiros, acumulando os subpixels
+/// para os próximos frames.
+/// Reinicia o acumulador quando a velocidade não possui parte fracionária.
+/// @returns {Real} Deslocamento vertical inteiro da entidade.
+function calculate_subpixel_y(){
+	var _dir = sign(y_speed)
+	var _rest = abs(frac(y_speed));
+	if(_rest != 0){
+		subpixel_y += _rest;
+	}
+	else{
+		subpixel_y = 0;
+	}
+	var _movement = y_speed - (_rest * _dir);
+    if (subpixel_y >= 1) {
+        _movement += _dir;
+        subpixel_y--;
+    }
+    return _movement;
+}
+
+/// @function apply_gravity()
+/// @description Aplica a aceleração gravitacional à entidade, respeitando o limite máximo de velocidade de queda.
+function apply_gravity(){
+	y_speed = min(y_speed + gravity_force, max_fall_speed);
 }
 
 #endregion
@@ -71,7 +107,25 @@ function handle_horizontal_collision(){
 /// @description Gerencia as colisões horizontais e aplica o deslocamento restante
 /// da entidade.
 function handle_vertical_collision(){
-	return;
+	if(move_vspeed < 0){
+		return;
+	}
+	var _clamp_yspeed = max(0, move_vspeed);
+	var _instance_list = ds_list_create();
+	var _instance_list_size = instance_place_list(x, y + _clamp_yspeed + max_fall_speed, obj_platform_parent, _instance_list, false);
+	for(var i = 0; i < _instance_list_size; i++){
+		var _instance_object = _instance_list[|i];
+		var _instance_object_name = _instance_object.object_index;
+		switch(_instance_object_name){
+			case obj_solid:
+				if(check_solid_collision(x, y + move_vspeed)){
+					floor_platform = _instance_object;
+				}
+			break;
+		}
+	}
+	resolve_vertical_collision();
+	y += move_vspeed;
 }
 
 #endregion
@@ -94,6 +148,19 @@ function resolve_solid_collision(){
 		x += _dir;
 	}
 	move_hspeed = 0;
+}
+
+function resolve_vertical_collision(){
+	var _dir = sign(move_vspeed);
+	if(instance_exists(floor_platform)){
+		repeat(abs(move_vspeed)){
+			if(place_meeting(x, y + _dir, floor_platform)){
+				break;
+			}
+			y += _dir;
+		}
+		move_vspeed = 0;
+	}
 }
 
 #endregion
