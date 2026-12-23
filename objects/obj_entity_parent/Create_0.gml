@@ -12,7 +12,11 @@ max_fall_speed = 8;
 floor_platform = noone;
 instance_list_floor_platform = ds_list_create();
 
-jump_speed = 7.65;
+jump_speed = 5.65;
+jump_buffer_timer = 0;
+jump_buffer_frames = 3;
+jump_hold_timer = 0;
+jump_hold_frames = 10;
 
 #region // Funções de movimento
 
@@ -77,7 +81,51 @@ function get_move_direction(_right, _left){
 	return (_right - _left);
 }
 
+#region // Funções de pulo
+
+/// @function handle_jump(_jump, _jump_pressed)
+/// @description Gerencia o salto da entidade, incluindo o armazenamento do input e a sustentação do salto.
+/// @param {Bool} _jump Indica se o botão está pressionado.
+/// @param {Bool} _jump_pressed Indica se o botão foi pressionado neste frame.
 function handle_jump(_jump, _jump_pressed){
+	update_jump_buffer(_jump_pressed);
+	start_jump(_jump_pressed);
+	handle_jump_hold(_jump);
+	jump_buffer_timer = max(0, jump_buffer_timer - 1);
+}
+
+/// @function handle_jump_hold(_jump)
+/// @description Sustenta o salto enquanto o botão estiver pressionado e houver tempo de sustentação disponível.
+/// @param {Bool} _jump Indica se o botão de salto está pressionado.
+function handle_jump_hold(_jump){
+	if(!_jump){
+		jump_hold_timer = 0;
+		return;
+	}
+	if(jump_hold_timer <= 0){
+		return;
+	}
+	if(check_solid_collision(x, y - 1)){
+		jump_hold_timer = 0;
+		return;
+	}
+	y_speed = -jump_speed;
+	jump_hold_timer--;
+}
+
+/// @function update_jump_buffer(_jump_pressed)
+/// @description Armazena temporariamente o input de salto.
+/// @param {Bool} _jump_pressed Indica se o botão de salto foi acionado.
+function update_jump_buffer(_jump_pressed) {
+    if (_jump_pressed) {
+        jump_buffer_timer = jump_buffer_frames;
+    }
+}
+
+/// @function start_jump()
+/// @description Verifica se as condições necessárias são atendidas e inicia o salto.
+/// @param {Bool} _jump Indica se o botão está pressionado.
+function start_jump(_jump_pressed){
 	if(!_jump_pressed){
 		return;
 	}
@@ -87,8 +135,14 @@ function handle_jump(_jump, _jump_pressed){
 	if(check_solid_collision(x, y - 1)){
 		return;
 	}
+	if(jump_buffer_timer <= 0){
+		return;
+	}
 	y_speed = -jump_speed;
+	jump_hold_timer = jump_hold_frames;
 }
+
+#endregion
 
 /// @function reset_vertical_movement()
 /// @description Reinicia a velocidade vertical e o acumulador de subpixels quando a entidade está colindo verticalmente 
@@ -188,31 +242,6 @@ function resolve_vertical_collision(){
 	move_vspeed = 0;
 	y_speed = 0;
 }
-
-/*
-	var _dir = sign(move_vspeed);
-	if(instance_exists(floor_platform)){
-		repeat(abs(move_vspeed)){
-			if(place_meeting(x, y + _dir, floor_platform)){
-				break;
-			}
-			y += _dir;
-		}
-		move_vspeed = 0;
-	}
-	else{
-		if(check_solid_collision(x, y + move_vspeed)){
-			repeat(abs(move_vspeed)){
-				if(check_solid_collision(x, y + _dir)){
-					break;
-				}
-				y += _dir;
-			}
-			move_vspeed = 0;
-			y_speed = 0;
-		}
-	}
-*/
 
 #endregion
 
