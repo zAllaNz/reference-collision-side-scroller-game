@@ -9,10 +9,10 @@ move_hspeed = 0;
 move_vspeed = 0;
 gravity_force = 0.275;
 max_fall_speed = 8;
-jump_speed = 7.65;
 floor_platform = noone;
 instance_list_floor_platform = ds_list_create();
 
+jump_speed = 7.65;
 
 #region // Funções de movimento
 
@@ -77,11 +77,14 @@ function get_move_direction(_right, _left){
 	return (_right - _left);
 }
 
-function handle_jump(_jump_pressed){
+function handle_jump(_jump, _jump_pressed){
 	if(!_jump_pressed){
 		return;
 	}
 	if(!is_grounded()){
+		return;
+	}
+	if(check_solid_collision(x, y - 1)){
 		return;
 	}
 	y_speed = -jump_speed;
@@ -170,6 +173,23 @@ function resolve_horizontal_collision(){
 /// @description Verifica e resolve colisões verticais com a plataforma que a entidade está em contato, aproximando 
 /// a entidade do obstáculo pixel a pixel. Interrompe o deslocamento vertical ao resolver a colisão.
 function resolve_vertical_collision(){
+	if(!check_solid_collision(x, y + move_vspeed)){
+		return;
+	}
+	var _dir = sign(move_vspeed);
+	var _has_floor = instance_exists(floor_platform);
+	var _target = _has_floor ? floor_platform : obj_solid;
+	repeat(abs(move_vspeed)){
+		if(place_meeting(x, y + _dir, _target)){
+			break;
+		}
+		y += _dir;
+	}
+	move_vspeed = 0;
+	y_speed = 0;
+}
+
+/*
 	var _dir = sign(move_vspeed);
 	if(instance_exists(floor_platform)){
 		repeat(abs(move_vspeed)){
@@ -180,7 +200,19 @@ function resolve_vertical_collision(){
 		}
 		move_vspeed = 0;
 	}
-}
+	else{
+		if(check_solid_collision(x, y + move_vspeed)){
+			repeat(abs(move_vspeed)){
+				if(check_solid_collision(x, y + _dir)){
+					break;
+				}
+				y += _dir;
+			}
+			move_vspeed = 0;
+			y_speed = 0;
+		}
+	}
+*/
 
 #endregion
 

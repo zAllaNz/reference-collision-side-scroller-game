@@ -2,15 +2,14 @@
 var _right = input_check(InputAction.MOVE_RIGHT);
 var _left = input_check(InputAction.MOVE_LEFT);
 var _jump_pressed = input_check_pressed(InputAction.JUMP);
-
-show_debug_message(move_speed);
+var _jump = input_check(InputAction.JUMP);
 
 move_direction = get_move_direction(_right, _left);
 x_speed = calculate_x_speed();
 move_hspeed = calculate_subpixel_x();
 
 apply_gravity();
-handle_jump(_jump_pressed);
+handle_jump(_jump, _jump_pressed);
 move_vspeed = calculate_subpixel_y();
 
 handle_collisions();
