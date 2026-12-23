@@ -1,12 +1,16 @@
 // Input do teclado
-var right = input_check(InputAction.MOVE_RIGHT);
-var left = input_check(InputAction.MOVE_LEFT);
-var jump_pressed = input_check_pressed(InputAction.JUMP);
+var _right = input_check(InputAction.MOVE_RIGHT);
+var _left = input_check(InputAction.MOVE_LEFT);
+var _jump_pressed = input_check_pressed(InputAction.JUMP);
 
-move_direction = get_move_direction(right, left);
+show_debug_message(move_speed);
+
+move_direction = get_move_direction(_right, _left);
 x_speed = calculate_x_speed();
 move_hspeed = calculate_subpixel_x();
-move_vspeed = calculate_subpixel_y();
 
 apply_gravity();
+handle_jump(_jump_pressed);
+move_vspeed = calculate_subpixel_y();
+
 handle_collisions();
