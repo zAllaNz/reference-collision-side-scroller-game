@@ -1,9 +1,9 @@
 {
   "$GMObject":"",
-  "%Name":"obj_slope_30_1",
+  "%Name":"obj_slope_22",
   "eventList":[],
   "managed":true,
-  "name":"obj_slope_30_1",
+  "name":"obj_slope_22",
   "overriddenProperties":[],
   "parent":{
     "name":"Solid",
@@ -31,8 +31,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spr_slope_30_1",
-    "path":"sprites/spr_slope_30_1/spr_slope_30_1.yy",
+    "name":"spr_slope_30",
+    "path":"sprites/spr_slope_30/spr_slope_30.yy",
   },
   "spriteMaskId":null,
   "visible":true,

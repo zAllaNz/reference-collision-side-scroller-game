@@ -2,9 +2,8 @@
 move_direction = 0;
 current_move_speed = 0;
 move_speed = 3.125;
-speed_multiplier = 1;
 speed_deceleration_slope_45 = 0.707;
-speed_aceleration_slope_45 = 1.2;
+speed_aceleration_slope_45 = 1.1;
 speed_deceleration_slope_22 = 0.924;
 speed_aceleration_slope_22 = 1.1;
 x_speed = 0;
@@ -75,7 +74,7 @@ function calculate_subpixel_y(){
 /// da entidade.
 /// @returns {Real} Velocidade horizontal resultante.
 function calculate_x_speed(){
-    return (move_speed * move_direction);
+    return current_move_speed * move_direction;
 }
 
 /// @function get_move_direction(_right, _left)
@@ -85,6 +84,36 @@ function calculate_x_speed(){
 /// @returns {Real} Direção de movimento: -1 (esquerda), 0 (neutro) ou 1 (direita).
 function get_move_direction(_right, _left){
 	return (_right - _left);
+}
+
+/// @function update_movement_speed()
+/// @description Calcula a velocidade horizontal resultante da entidade considerando a 
+/// velocidade base, a direção do movimento e a inclinação da plataforma atual. Aplica multiplicadores de 
+/// aceleração e/ou desaceleração de acordo com a colisão da entidade.
+/// @returns {real} Velocidade resultante após aplicar os multiplicadores.
+function update_movement_speed(){
+	var resultant_velocity = move_speed;
+	if(move_direction == 0){
+		return resultant_velocity;
+	}
+	if(floor_platform = noone){
+		return resultant_velocity;
+	}
+	if(check_going_up_slope()){
+		var floor_platform_object = floor_platform.object_index;
+		if(object_is_ancestor(floor_platform_object, obj_slope_22) or floor_platform_object == obj_slope_22){
+			return resultant_velocity * speed_deceleration_slope_22;
+		}
+		return resultant_velocity * speed_deceleration_slope_45;
+	}
+	else if(check_going_down_slope()){
+		var floor_platform_object = floor_platform.object_index;
+		if(object_is_ancestor(floor_platform_object, obj_slope_22) or floor_platform_object == obj_slope_22){
+			return resultant_velocity * speed_aceleration_slope_22;
+		}
+		return resultant_velocity * speed_aceleration_slope_45;
+	}
+	return resultant_velocity;
 }
 
 #region // Funções de pulo
@@ -307,6 +336,32 @@ function resolve_vertical_collision(){
 #endregion
 
 #region // Funções para detectar colisão
+
+/// @function check_going_up_slope()
+/// @description Verifica se a entidade está subindo em um slope.
+/// @returns {Bool} Indica se está subindo o slope.
+function check_going_up_slope(){
+	if(!check_slope_collision(x + move_direction, y)){
+		return false;
+	}
+	if(check_slope_collision(x + move_direction, y - abs(move_direction))){
+		return false;
+	}
+	return true;
+}
+
+/// @function check_going_down_slope()
+/// @description Verifica se a entidade está descendo em um slope.
+/// @returns {Bool} Indica se está descendo o slope.
+function check_going_down_slope(){
+	if(!check_slope_collision(x - move_direction, y + 1)){
+		return false;
+	}
+	if(!check_solid_collision(x + move_direction, y + abs(move_direction) + 1)){
+		return false;
+	}
+	return true;
+}
 
 /// @function check_solid_collision(_x, _y)
 /// @description Verifica se existe uma colisão com um objeto sólido.

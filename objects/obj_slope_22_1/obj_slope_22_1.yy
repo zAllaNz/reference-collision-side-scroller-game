@@ -1,17 +1,17 @@
 {
   "$GMObject":"",
-  "%Name":"obj_slope_30",
+  "%Name":"obj_slope_22_1",
   "eventList":[],
   "managed":true,
-  "name":"obj_slope_30",
+  "name":"obj_slope_22_1",
   "overriddenProperties":[],
   "parent":{
     "name":"Solid",
     "path":"folders/Objects/Platforms/Solid.yy",
   },
   "parentObjectId":{
-    "name":"obj_slope",
-    "path":"objects/obj_slope/obj_slope.yy",
+    "name":"obj_slope_22",
+    "path":"objects/obj_slope_22/obj_slope_22.yy",
   },
   "persistent":false,
   "physicsAngularDamping":0.1,
@@ -31,8 +31,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spr_slope_30",
-    "path":"sprites/spr_slope_30/spr_slope_30.yy",
+    "name":"spr_slope_30_1",
+    "path":"sprites/spr_slope_30_1/spr_slope_30_1.yy",
   },
   "spriteMaskId":null,
   "visible":true,

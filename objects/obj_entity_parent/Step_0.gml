@@ -5,6 +5,7 @@ var _jump_pressed = input_check_pressed(InputAction.JUMP);
 var _jump = input_check(InputAction.JUMP);
 
 move_direction = get_move_direction(_right, _left);
+current_move_speed = update_movement_speed();
 x_speed = calculate_x_speed();
 move_hspeed = calculate_subpixel_x();
 
