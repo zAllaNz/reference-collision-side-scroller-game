@@ -1,6 +1,12 @@
 // Variáveis de movimento
 move_direction = 0;
+current_move_speed = 0;
 move_speed = 3.125;
+speed_multiplier = 1;
+speed_deceleration_slope_45 = 0.707;
+speed_aceleration_slope_45 = 1.2;
+speed_deceleration_slope_22 = 0.924;
+speed_aceleration_slope_22 = 1.1;
 x_speed = 0;
 y_speed = 0;
 subpixel_x = 0;
