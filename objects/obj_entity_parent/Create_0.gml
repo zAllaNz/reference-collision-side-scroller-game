@@ -123,7 +123,7 @@ function update_jump_buffer(_jump_pressed) {
 }
 
 /// @function start_jump()
-/// @description Verifica se as condições necessárias são atendidas e inicia o salto.
+/// @description Verifica e executa se as condições necessárias são atendidas e inicia o salto.
 /// @param {Bool} _jump Indica se o botão está pressionado.
 function start_jump(_jump_pressed){
 	if(!_jump_pressed){
@@ -149,7 +149,7 @@ function start_jump(_jump_pressed){
 /// com o objeto referenciado.
 function reset_vertical_movement(){
 	if(!is_grounded()){
-		return
+		return;
 	}
 	y_speed = 0;
 	subpixel_y = 0;
@@ -206,9 +206,16 @@ function update_floor_platform(){
 
 
 /// @function resolve_horizontal_collision()
+/// @description Verifica e resolve as colisões horizontais da entidade com outras plataformas.
+function resolve_horizontal_collision(){
+	resolve_horizontal_slope_collision();
+	resolve_horizontal_solid_collision();
+}
+
+/// @function resolve_horizontal_solid_collision()
 /// @description Verifica e resolve colisões horizontais com objetos sólidos, aproximando 
 /// a entidade do obstáculo pixel a pixel. Interrompe o deslocamento horizontal ao resolver a colisão.
-function resolve_horizontal_collision(){
+function resolve_horizontal_solid_collision(){
 	var _dir = sign(move_hspeed);
 	if(!check_solid_collision(x + move_hspeed, y)){
 		return;
@@ -222,10 +229,58 @@ function resolve_horizontal_collision(){
 	move_hspeed = 0;
 }
 
+/// @function resolve_horizontal_slope_collision()
+/// @description Gerencia a resolução de colisões horizontais com slopes, executando 
+/// as verificações necessárias para subir ou descer inclinações durante o movimento horizontal do 
+/// personagem.
+function resolve_horizontal_slope_collision(){
+	resolve_going_up_slope();
+	resolve_going_down_slope();
+}
+
+/// @function resolve_going_up_slope()
+/// @description Corrige a posição vertical do personagem ao subir uma slope. Verifica se existe
+/// uma inclinação à frente e se há espaço livre acima para realizar a movimentação. Ajusta a posição Y
+/// progressivamente até eliminar a colisão com a inclinação.
+function resolve_going_up_slope(){
+	if(!check_slope_collision(x + move_hspeed, y)){
+		return;
+	}
+	if(check_slope_collision(x + move_hspeed, y - abs(move_hspeed))){
+		return;
+	}
+	repeat(abs(move_hspeed)){
+		if(!check_slope_collision(x + move_hspeed, y)){
+			break;
+		}
+		y--;
+	}
+}
+
+/// @function resolve_going_down_slope()
+/// @description Corrige a posição vertical do personagem ao descer uma slope. Verifica a 
+/// existência de uma inclinação na posição de origem e a presença de uma superfície sólida abaixo da posição 
+/// futura do personagem. Ajusta a posição Y progressivamente para acompanhar a descida da inclinação, 
+/// interrompendo a correção quando encontra uma colisão sólida.
+function resolve_going_down_slope(){
+	if(!check_slope_collision(x - move_hspeed, y + 1)){
+		return;
+	}
+	if(!check_solid_collision(x + move_hspeed, y + abs(move_hspeed) + 1)){
+		return;
+	}
+	repeat(abs(move_hspeed)){
+		if(check_solid_collision(x + move_hspeed, y + 1)){
+			break;
+		}
+		y++;
+	}
+}
 
 /// @function resolve_vertical_collision()
-/// @description Verifica e resolve colisões verticais com a plataforma que a entidade está em contato, aproximando 
-/// a entidade do obstáculo pixel a pixel. Interrompe o deslocamento vertical ao resolver a colisão.
+/// @description Verifica e resolve colisões verticais com a plataforma que a entidade está em 
+/// contato, aproximando a entidade do obstáculo pixel a pixel. Interrompe o deslocamento vertical ao resolver 
+/// a colisão.
 function resolve_vertical_collision(){
 	if(!check_solid_collision(x, y + move_vspeed)){
 		return;
@@ -256,6 +311,15 @@ function check_solid_collision(_x, _y){
 	return place_meeting(_x, _y, obj_solid);
 }
 
+/// @function check_slope_collision(_x, _y)
+/// @description Verifica se existe uma colisão com uma slope platform.
+/// @param {Real} _x Coordenada horizontal de verificação.
+/// @param {Real} _y Coordenada vertical de verificação.
+/// @returns {Bool} Indica se existe uma colisão.
+function check_slope_collision(_x, _y){
+	return place_meeting(_x, _y, obj_slope);
+}
+
 /// @function detect_floor_collision()
 /// @description Detecta possíveis colisões com plataformas abaixo da entidade, verificando individualmente as instâncias encontradas de acordo com seu tipo de objeto. 
 /// Armazena em floor_platform a referência da plataforma que apresenta colisão na posição de destino vertical.
@@ -268,12 +332,20 @@ function detect_floor_collision(){
 	for(var i = 0; i < _instance_list_size; i++){
 		var _instance_object = instance_list_floor_platform[|i];
 		var _instance_object_name = _instance_object.object_index;
-		switch(_instance_object_name){
-			case obj_solid:
-				if(place_meeting(x, y + move_vspeed, _instance_object)){
+		if(object_is_ancestor(_instance_object_name, obj_slope) or _instance_object_name == obj_slope){
+			if(place_meeting(x, y + 1, _instance_object)){
+				var _aux_list = ds_list_create();
+				var _aux_len = instance_place_list(x, y + 1, obj_platform_parent, _aux_list, false);
+				if(_aux_len == 1){
 					floor_platform = _instance_object;
 				}
-			break;
+				ds_list_destroy(_aux_list);
+			}
+		}
+		else if(_instance_object_name == obj_solid){
+			if(place_meeting(x, y + 1, _instance_object)){
+				floor_platform = _instance_object;
+			}
 		}
 	}
 }

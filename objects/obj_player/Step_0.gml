@@ -13,6 +13,7 @@ var xrest = frac(x_speed);
 var subpixelx_increment = abs(xrest);
 move_hspd = x_speed - xrest;
 
+
 #region // Pulo player --- Fazer uma função no create.
 
 if(instance_exists(floor_plat)){
