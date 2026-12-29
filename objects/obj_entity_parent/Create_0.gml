@@ -389,11 +389,11 @@ function detect_floor_collision(){
 		return;
 	}
 	ds_list_clear(instance_list_floor_platform);
-	var _instance_list_size = instance_place_list(x, y + move_vspeed + max_fall_speed, obj_platform_parent, instance_list_floor_platform, false);
+	var _instance_list_size = instance_place_list(x, y + move_vspeed + 1, obj_platform_parent, instance_list_floor_platform, true);
 	for(var i = 0; i < _instance_list_size; i++){
 		var _instance_object = instance_list_floor_platform[|i];
 		var _instance_object_name = _instance_object.object_index;
-		if(object_is_ancestor(_instance_object_name, obj_slope) or _instance_object_name == obj_slope){
+		if(is_object_or_child(_instance_object_name, obj_slope)){
 			if(place_meeting(x, y + 1, _instance_object)){
 				var _aux_list = ds_list_create();
 				var _aux_len = instance_place_list(x, y + 1, obj_platform_parent, _aux_list, false);
@@ -401,6 +401,11 @@ function detect_floor_collision(){
 					floor_platform = _instance_object;
 				}
 				ds_list_destroy(_aux_list);
+			}
+		}
+		else if(is_object_or_child(_instance_object_name, obj_semisolid_slope) and (bbox_bottom <= _instance_object.bbox_bottom)){
+			if(!place_meeting(x, y, obj_semisolid_slope) and !check_solid_collision(x, y + 1)){
+				floor_platform = _instance_object;
 			}
 		}
 		else if(_instance_object_name == obj_semisolid){
@@ -427,3 +432,7 @@ function is_grounded(){
 }
 
 #endregion
+
+function is_object_or_child(_obj, _parent) {
+    return (_obj == _parent) || object_is_ancestor(_obj, _parent);
+}
