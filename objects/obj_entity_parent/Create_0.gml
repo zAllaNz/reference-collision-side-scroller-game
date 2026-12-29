@@ -19,7 +19,7 @@ instance_list_floor_platform = ds_list_create();
 
 jump_speed = 5.65;
 jump_buffer_timer = 0;
-jump_buffer_frames = 3;
+jump_buffer_frames = 4;
 jump_hold_timer = 0;
 jump_hold_frames = 10;
 
@@ -317,7 +317,7 @@ function resolve_going_down_slope(){
 /// contato, aproximando a entidade do obstáculo pixel a pixel. Interrompe o deslocamento vertical ao resolver 
 /// a colisão.
 function resolve_vertical_collision(){
-	if(!check_solid_collision(x, y + move_vspeed)){
+	if(!check_solid_collision(x, y + move_vspeed) and !place_meeting(x, y + move_vspeed, floor_platform)){
 		return;
 	}
 	var _dir = sign(move_vspeed);
@@ -401,6 +401,11 @@ function detect_floor_collision(){
 					floor_platform = _instance_object;
 				}
 				ds_list_destroy(_aux_list);
+			}
+		}
+		else if(_instance_object_name == obj_semisolid){
+			if(bbox_bottom <= _instance_object.bbox_top){
+				floor_platform = _instance_object;
 			}
 		}
 		else if(_instance_object_name == obj_solid){
