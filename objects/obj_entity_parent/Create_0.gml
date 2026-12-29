@@ -278,14 +278,14 @@ function resolve_horizontal_slope_collision(){
 /// uma inclinação à frente e se há espaço livre acima para realizar a movimentação. Ajusta a posição Y
 /// progressivamente até eliminar a colisão com a inclinação.
 function resolve_going_up_slope(){
-	if(!check_slope_collision(x + move_hspeed, y)){
+	if(!check_any_slope_collision(x + move_hspeed, y)){
 		return;
 	}
-	if(check_slope_collision(x + move_hspeed, y - abs(move_hspeed))){
+	if(check_any_slope_collision(x + move_hspeed, y - abs(move_hspeed))){
 		return;
 	}
 	repeat(abs(move_hspeed)){
-		if(!check_slope_collision(x + move_hspeed, y)){
+		if(!check_any_slope_collision(x + move_hspeed, y)){
 			break;
 		}
 		y--;
@@ -298,13 +298,16 @@ function resolve_going_up_slope(){
 /// futura do personagem. Ajusta a posição Y progressivamente para acompanhar a descida da inclinação, 
 /// interrompendo a correção quando encontra uma colisão sólida.
 function resolve_going_down_slope(){
-	if(!check_slope_collision(x - move_hspeed, y + 1)){
+	if(!check_any_slope_collision(x - move_hspeed, y + 1)){
 		return;
 	}
-	if(!check_solid_collision(x + move_hspeed, y + abs(move_hspeed) + 1)){
+	if(!check_solid_collision(x + move_hspeed, y + abs(move_hspeed) + 1) and !check_semisolid_collision(x + move_hspeed, y + abs(move_hspeed) + 1)){
 		return;
 	}
 	repeat(abs(move_hspeed)){
+		if(check_semisolid_collision(x + move_hspeed, y + 1)){
+			break;
+		}
 		if(check_solid_collision(x + move_hspeed, y + 1)){
 			break;
 		}
@@ -363,6 +366,15 @@ function check_going_down_slope(){
 	return true;
 }
 
+/// @function check_any_slope_collision(_x, _y)
+/// @description Verifica se existe uma colisão com uma slope sólida ou semissólida.
+/// @param {Real} _x Coordenada horizontal de verificação.
+/// @param {Real} _y Coordenada vertical de verificação.
+/// @returns {Bool} Indica se existe uma colisão com qualquer tipo de slope.
+function check_any_slope_collision(_x, _y){
+	var _slopes = [obj_slope, obj_semisolid_slope];
+    return place_meeting(_x, _y, _slopes);
+}
 /// @function check_solid_collision(_x, _y)
 /// @description Verifica se existe uma colisão com um objeto sólido.
 /// @param {Real} _x Coordenada horizontal de verificação.
@@ -370,6 +382,10 @@ function check_going_down_slope(){
 /// @returns {Bool} Indica se existe uma colisão.
 function check_solid_collision(_x, _y){
 	return place_meeting(_x, _y, obj_solid);
+}
+
+function check_semisolid_collision(_x, _y){
+	return place_meeting(_x, _y, obj_semisolid);
 }
 
 /// @function check_slope_collision(_x, _y)
