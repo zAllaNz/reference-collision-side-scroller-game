@@ -18,15 +18,15 @@
     {"name":"inst_3EE8C31D","path":"rooms/Room1/Room1.yy",},
     {"name":"inst_7947DBF","path":"rooms/Room1/Room1.yy",},
     {"name":"inst_494736B1","path":"rooms/Room1/Room1.yy",},
-    {"name":"inst_B0057B9","path":"rooms/Room1/Room1.yy",},
     {"name":"inst_BBFA4B2","path":"rooms/Room1/Room1.yy",},
     {"name":"inst_4A54E4B1","path":"rooms/Room1/Room1.yy",},
     {"name":"inst_1BB730A3","path":"rooms/Room1/Room1.yy",},
+    {"name":"inst_B0057B9","path":"rooms/Room1/Room1.yy",},
   ],
   "isDnd":false,
   "layers":[
     {"$GMRInstanceLayer":"","%Name":"Entitys","depth":0,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[
-        {"$GMRInstance":"v4","%Name":"inst_B0057B9","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_B0057B9","objectId":{"name":"obj_entity_parent","path":"objects/obj_entity_parent/obj_entity_parent.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":448.0,"y":352.0,},
+        {"$GMRInstance":"v4","%Name":"inst_B0057B9","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_B0057B9","objectId":{"name":"obj_entity_parent","path":"objects/obj_entity_parent/obj_entity_parent.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":419.0,"y":413.0,},
       ],"layers":[],"name":"Entitys","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
     {"$GMRInstanceLayer":"","%Name":"Controlers","depth":100,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[],"layers":[],"name":"Controlers","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
     {"$GMRInstanceLayer":"","%Name":"Colliders","depth":200,"effectEnabled":true,"effectType":null,"gridX":16,"gridY":16,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[

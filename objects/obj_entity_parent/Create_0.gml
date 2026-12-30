@@ -96,19 +96,18 @@ function update_movement_speed(){
 	if(move_direction == 0){
 		return resultant_velocity;
 	}
-	if(floor_platform = noone){
+	if(floor_platform == noone){
 		return resultant_velocity;
 	}
+	var floor_platform_object = floor_platform.object_index;
 	if(check_going_up_slope()){
-		var floor_platform_object = floor_platform.object_index;
-		if(object_is_ancestor(floor_platform_object, obj_slope_22) or floor_platform_object == obj_slope_22){
+		if(is_object_or_child(floor_platform_object, obj_slope_22)){
 			return resultant_velocity * speed_deceleration_slope_22;
 		}
 		return resultant_velocity * speed_deceleration_slope_45;
 	}
 	else if(check_going_down_slope()){
-		var floor_platform_object = floor_platform.object_index;
-		if(object_is_ancestor(floor_platform_object, obj_slope_22) or floor_platform_object == obj_slope_22){
+		if(is_object_or_child(floor_platform_object, obj_slope_22)){
 			return resultant_velocity * speed_aceleration_slope_22;
 		}
 		return resultant_velocity * speed_aceleration_slope_45;
