@@ -100,6 +100,9 @@ function update_movement_speed(){
 		return resultant_velocity;
 	}
 	var floor_platform_object = floor_platform.object_index;
+	if(floor_platform_object == obj_solid){
+		return resultant_velocity;
+	}
 	if(check_going_up_slope()){
 		if(is_object_or_child(floor_platform_object, obj_slope_22)){
 			return resultant_velocity * speed_deceleration_slope_22;
@@ -300,7 +303,7 @@ function resolve_going_down_slope(){
 	if(!check_any_slope_collision(x - move_hspeed, y + 1)){
 		return;
 	}
-	if(!check_solid_collision(x + move_hspeed, y + abs(move_hspeed) + 1) and !check_semisolid_collision(x + move_hspeed, y + abs(move_hspeed) + 1)){
+	if(!check_any_platform_collision(x + move_hspeed, y + abs(move_hspeed) + 1)){
 		return;
 	}
 	repeat(abs(move_hspeed)){
@@ -343,10 +346,10 @@ function resolve_vertical_collision(){
 /// @description Verifica se a entidade está subindo em um slope.
 /// @returns {Bool} Indica se está subindo o slope.
 function check_going_up_slope(){
-	if(!check_slope_collision(x + move_direction, y)){
+	if(!check_any_slope_collision(x + move_direction * 2, y)){
 		return false;
 	}
-	if(check_slope_collision(x + move_direction, y - abs(move_direction))){
+	if(check_any_slope_collision(x + move_direction * 2, y - abs(move_direction * 2))){
 		return false;
 	}
 	return true;
@@ -356,10 +359,10 @@ function check_going_up_slope(){
 /// @description Verifica se a entidade está descendo em um slope.
 /// @returns {Bool} Indica se está descendo o slope.
 function check_going_down_slope(){
-	if(!check_slope_collision(x - move_direction, y + 1)){
+	if(!check_any_slope_collision(x - move_direction, y + 1)){
 		return false;
 	}
-	if(!check_solid_collision(x + move_direction, y + abs(move_direction) + 1)){
+	if(!check_any_platform_collision(x + move_direction, y + abs(move_direction) + 1)){
 		return false;
 	}
 	return true;
@@ -374,6 +377,17 @@ function check_any_slope_collision(_x, _y){
 	var _slopes = [obj_slope, obj_semisolid_slope];
     return place_meeting(_x, _y, _slopes);
 }
+
+/// @function check_any_platform_collision(_x, _y)
+/// @description Verifica se existe colisão com uma plataforma sólida ou semissólida.
+/// @param {Real} _x Coordenada horizontal de verificação.
+/// @param {Real} _y Coordenada vertical de verificação.
+/// @returns {Bool} Indica se existe colisão com qualquer tipo de plataforma.
+function check_any_platform_collision(_x, _y){
+    var _platforms = [obj_solid, obj_semisolid];
+    return place_meeting(_x, _y, _platforms);
+}
+
 /// @function check_solid_collision(_x, _y)
 /// @description Verifica se existe uma colisão com um objeto sólido.
 /// @param {Real} _x Coordenada horizontal de verificação.
@@ -383,6 +397,11 @@ function check_solid_collision(_x, _y){
 	return place_meeting(_x, _y, obj_solid);
 }
 
+/// @function check_semisolid_collision(_x, _y)
+/// @description Verifica se existe uma colisão com um objeto semisólido.
+/// @param {Real} _x Coordenada horizontal de verificação.
+/// @param {Real} _y Coordenada vertical de verificação.
+/// @returns {Bool} Indica se existe uma colisão.
 function check_semisolid_collision(_x, _y){
 	return place_meeting(_x, _y, obj_semisolid);
 }
@@ -448,6 +467,15 @@ function is_grounded(){
 
 #endregion
 
+#region // Funções utilitárias de Objetos
+
+/// @function is_object_or_child(_obj, _parent)
+/// @description Verifica se um objeto é igual ao objeto de referência ou se é descendente dele na hierarquia de objetos.
+/// @param {Object} _obj Objeto que será verificado.
+/// @param {Object} _parent Objeto de referência ou ancestral.
+/// @returns {Bool} Retorna true se o objeto for igual ao objeto de referência ou descendente dele; caso contrário, retorna false.
 function is_object_or_child(_obj, _parent) {
     return (_obj == _parent) || object_is_ancestor(_obj, _parent);
 }
+
+#endregion
