@@ -77,6 +77,27 @@ function calculate_x_speed(){
     return current_move_speed * move_direction;
 }
 
+/// @function drop_through_platform()
+/// @description Permite que uma entidade atravesse para baixo uma plataforma semissólida.
+/// @param {Bool} _down Indica se o botão de movimento para a baixo está pressionado.
+/// @param {Bool} _jump Indica se o botão de salto está pressionado.
+function drop_through_platform(_down, _jump){
+    if(!_down){
+        return;
+    }
+	if(!_jump){
+        return;
+    }
+    if(floor_platform == noone){
+        return;
+    }
+    if(!is_object_or_child(floor_platform.object_index, obj_semisolid)){
+        return false;
+    }
+    floor_platform = noone;
+    y++;
+}
+
 /// @function get_move_direction(_right, _left)
 /// @description Calcula a direção horizontal de movimento com base nos inputs do jogador.
 /// @param {Bool} _right Indica se o input de movimento para a direita está ativo.

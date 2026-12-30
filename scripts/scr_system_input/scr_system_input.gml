@@ -3,6 +3,7 @@
 enum InputAction {
     MOVE_RIGHT,
     MOVE_LEFT,
+	MOVE_DOWN,
     JUMP,
     COUNT
 }
@@ -25,6 +26,7 @@ function initialize_input(){
 function reset_input_bindings(){
 	global.input_bindings[InputAction.MOVE_RIGHT] = ord("D");
     global.input_bindings[InputAction.MOVE_LEFT]  = ord("A");
+	global.input_bindings[InputAction.MOVE_DOWN]  = ord("S");
     global.input_bindings[InputAction.JUMP]       = vk_space;
 }
 
